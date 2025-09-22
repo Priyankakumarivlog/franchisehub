@@ -208,3 +208,33 @@ html, body {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
+
+/* Custom Dialog Styles */
+.custom-dialog-panel .mat-mdc-dialog-container {
+  padding: 0;
+  border-radius: 8px;
+  box-shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12);
+}
+
+.custom-backdrop {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* Ensure dialog content is visible */
+.mat-mdc-dialog-title {
+  margin: 0 !important;
+  padding: 24px 24px 0 24px !important;
+}
+
+.mat-mdc-dialog-content {
+  padding: 20px 24px !important;
+  margin: 0 !important;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.mat-mdc-dialog-actions {
+  padding: 8px 24px 24px 24px !important;
+  margin: 0 !important;
+  min-height: 52px;
+}

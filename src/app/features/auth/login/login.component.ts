@@ -379,7 +379,7 @@ export class LoginComponent implements OnInit {
   }
 
   loginAsDemo(type: 'business' | 'partner'): void {
-    const email = type === 'business' ? 'business@example.com' : 'partner@example.com';
+    const email = type === 'business' ? 'business@demo.com' : 'partner@demo.com';
     this.loginForm.patchValue({
       email: email,
       password: 'password123'

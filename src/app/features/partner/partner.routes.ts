@@ -19,6 +19,18 @@ export const partnerRoutes: Routes = [
     loadComponent: () => import('./applications/applications.component').then(m => m.ApplicationsComponent)
   },
   {
+    path: 'applications/new/:franchiseId',
+    loadComponent: () => import('./applications/application-form/application-form.component').then(m => m.ApplicationFormComponent)
+  },
+  {
+    path: 'applications/:id/payment',
+    loadComponent: () => import('./applications/payment/payment.component').then(m => m.PaymentComponent)
+  },
+  {
+    path: 'payment-requests/settle',
+    loadComponent: () => import('./applications/payment/payment.component').then(m => m.PaymentComponent)
+  },
+  {
     path: 'partnerships',
     loadComponent: () => import('./partnerships/partnerships.component').then(m => m.PartnershipsComponent)
   },

@@ -1,9 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
+import { MockDataService } from '../../../core/services/mock-data.service';
+import { CurrencyService } from '../../../core/services/currency.service';
+import { FranchiseIconService } from '../../../core/services/franchise-icon.service';
+import { Franchise } from '../../../core/models/franchise.model';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-landing',
@@ -151,7 +156,9 @@ import { MatCardModule } from '@angular/material/card';
             <mat-card class="franchise-card" *ngFor="let franchise of featuredFranchises">
               <mat-card-header>
                 <div class="franchise-logo">
-                  <mat-icon>{{franchise.icon}}</mat-icon>
+                  <mat-icon [style.color]="getFranchiseIconColor(franchise.category)">
+                    {{getFranchiseIcon(franchise.category)}}
+                  </mat-icon>
                 </div>
                 <mat-card-title>{{franchise.name}}</mat-card-title>
                 <mat-card-subtitle>{{franchise.category}}</mat-card-subtitle>
@@ -161,11 +168,11 @@ import { MatCardModule } from '@angular/material/card';
                 <div class="franchise-details">
                   <div class="detail">
                     <span class="label">Investment:</span>
-                    <span class="value">{{franchise.investment}}</span>
+                    <span class="value">{{formatCurrency(franchise.initialInvestment.min)}} - {{formatCurrency(franchise.initialInvestment.max)}}</span>
                   </div>
                   <div class="detail">
                     <span class="label">Franchise Fee:</span>
-                    <span class="value">{{franchise.fee}}</span>
+                    <span class="value">{{formatCurrency(franchise.franchiseFee)}}</span>
                   </div>
                 </div>
               </mat-card-content>
@@ -686,61 +693,88 @@ import { MatCardModule } from '@angular/material/card';
     }
   `]
 })
-export class LandingComponent implements OnInit {
-  featuredFranchises = [
-    {
-      name: 'QuickBite Restaurant',
-      category: 'Food & Beverage',
-      description: 'Fast-casual dining franchise with proven success model and comprehensive support.',
-      investment: '$150K - $300K',
-      fee: '$45K',
-      icon: 'restaurant'
-    },
-    {
-      name: 'FitZone Gym',
-      category: 'Health & Fitness',
-      description: '24/7 fitness center franchise with state-of-the-art equipment and training programs.',
-      investment: '$200K - $500K',
-      fee: '$60K',
-      icon: 'fitness_center'
-    },
-    {
-      name: 'TechRepair Pro',
-      category: 'Technology Services',
-      description: 'Device repair and tech support franchise serving residential and commercial clients.',
-      investment: '$75K - $150K',
-      fee: '$35K',
-      icon: 'build'
-    }
-  ];
+export class LandingComponent implements OnInit, OnDestroy {
+  featuredFranchises: Franchise[] = [];
+  private featuredFranchisesSubscription?: Subscription;
 
   testimonials = [
     {
       name: 'Sarah Johnson',
       role: 'Franchise Owner',
-      company: 'QuickBite Restaurant',
+      company: 'Local Restaurant Chain',
       content: 'FranchiseHub made it incredibly easy to find and connect with the perfect franchise opportunity. The platform is intuitive and the support team is outstanding.',
       rating: 5
     },
     {
       name: 'Michael Chen',
       role: 'Business Development',
-      company: 'FitZone Gym',
+      company: 'Fitness Center Network',
       content: 'As a franchisor, FranchiseHub has helped us find qualified partners efficiently. The application process is streamlined and the quality of candidates is excellent.',
       rating: 5
     },
     {
       name: 'Emily Rodriguez',
       role: 'Franchise Partner',
-      company: 'TechRepair Pro',
+      company: 'Service Business',
       content: 'The detailed franchise information and transparent fee structure helped me make an informed decision. I\'m now running a successful franchise thanks to FranchiseHub.',
       rating: 5
     }
   ];
 
-  constructor() { }
+  constructor(
+    private mockDataService: MockDataService,
+    private currencyService: CurrencyService,
+    private franchiseIconService: FranchiseIconService
+  ) { }
 
   ngOnInit(): void {
+    console.log('🏠 LandingComponent ngOnInit called');
+    this.loadFeaturedFranchises();
+  }
+
+  ngOnDestroy(): void {
+    // Clean up subscription to prevent memory leaks
+    if (this.featuredFranchisesSubscription) {
+      this.featuredFranchisesSubscription.unsubscribe();
+    }
+  }
+
+  private loadFeaturedFranchises(): void {
+    console.log('🏠 loadFeaturedFranchises called');
+    // Load the 3 most recently created franchises from all business accounts
+    // Unsubscribe from any existing subscription first
+    if (this.featuredFranchisesSubscription) {
+      console.log('🏠 Unsubscribing from existing subscription');
+      this.featuredFranchisesSubscription.unsubscribe();
+    }
+
+    console.log('🏠 Subscribing to getFeaturedFranchises');
+    this.featuredFranchisesSubscription = this.mockDataService.getFeaturedFranchises(3).subscribe(franchises => {
+      console.log('🏠 LandingComponent received featured franchises:', franchises.length);
+      console.log('🏠 Featured franchise details:', franchises.map(f => ({ name: f.name, id: f.id, createdAt: f.createdAt })));
+
+      // Check for duplicates in the received data
+      const ids = franchises.map(f => f.id);
+      const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
+      if (duplicateIds.length > 0) {
+        console.error('🚨 LandingComponent: Received duplicate franchises with IDs:', duplicateIds);
+      }
+
+      this.featuredFranchises = franchises;
+      console.log('🏠 featuredFranchises array set to:', this.featuredFranchises.length, 'items');
+    });
+  }
+
+  formatCurrency(amount: number): string {
+    return this.currencyService.formatCurrency(amount);
+  }
+
+  getFranchiseIcon(category: any): string {
+    return this.franchiseIconService.getIconForCategory(category);
+  }
+
+  getFranchiseIconColor(category: any): string {
+    return this.franchiseIconService.getColorForCategory(category);
   }
 
   getStars(rating: number): number[] {

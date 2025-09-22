@@ -141,3 +141,54 @@ export interface FranchiseStats {
   averageRating: number;
   categoryCounts: { [key in FranchiseCategory]: number };
 }
+
+export interface FranchiseFormData {
+  name: string;
+  description: string;
+  category: FranchiseCategory;
+  franchiseFee: number;
+  royaltyFee: number;
+  marketingFee: number;
+  initialInvestment: {
+    min: number;
+    max: number;
+  };
+  liquidCapitalRequired: number;
+  netWorthRequired: number;
+  yearEstablished: number;
+  requirements: {
+    experience: string;
+    timeCommitment: string;
+    location: string;
+  };
+  support: {
+    training: string;
+    marketing: string;
+    operations: string;
+  };
+  territory: {
+    exclusive: boolean;
+    radius: number;
+    population: number;
+  };
+}
+
+export interface FranchisePerformanceMetrics {
+  totalApplications: number;
+  approvedApplications: number;
+  conversionRate: number;
+  totalRevenue: number;
+  averageTimeToPartnership: number;
+  monthlyGrowth: number;
+  activePartnerships: number;
+}
+
+export interface FranchiseManagementFilters {
+  query?: string;
+  category?: FranchiseCategory;
+  status?: boolean;
+  minInvestment?: number;
+  maxInvestment?: number;
+  sortBy?: 'name' | 'category' | 'createdAt' | 'totalApplications' | 'revenue';
+  sortDirection?: 'asc' | 'desc';
+}

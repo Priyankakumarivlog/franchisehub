@@ -39,7 +39,13 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
   },
-  
+
+  // Debug page (temporary)
+  {
+    path: 'debug',
+    loadComponent: () => import('./debug-page.component').then(m => m.DebugPageComponent)
+  },
+
   // Partner routes (protected)
   {
     path: 'partner',

@@ -130,6 +130,31 @@ export class AuthService {
   private getMockUsers(): User[] {
     return [
       {
+        id: 'demo-business-user',
+        email: 'business@demo.com',
+        firstName: 'Demo',
+        lastName: 'Business Owner',
+        role: UserRole.BUSINESS,
+        phone: '+1-555-0101',
+        company: 'Demo Business Corp',
+        createdAt: new Date('2024-01-01'),
+        isActive: true,
+        token: ''
+      },
+      {
+        id: 'demo-partner-user',
+        email: 'partner@demo.com',
+        firstName: 'Demo',
+        lastName: 'Partner',
+        role: UserRole.PARTNER,
+        phone: '+1-555-0102',
+        company: 'Demo Partner LLC',
+        createdAt: new Date('2024-01-02'),
+        isActive: true,
+        token: ''
+      },
+      // Keep the old accounts for backward compatibility
+      {
         id: '1',
         email: 'business@example.com',
         firstName: 'John',
